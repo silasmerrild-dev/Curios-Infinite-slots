@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="curios_open_slot"
+version="1.0.0"
+displayName="Curios Open Slot"
+description='''Every Curios slot type always keeps exactly one open slot. Fill the last free slot and a new one appears; empty it and the extra slot goes away.'''
+
+[[dependencies.curios_open_slot]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.curios_open_slot]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.curios_open_slot]]
+modId="curios"
+mandatory=true
+versionRange="[5.3.0,)"
+ordering="AFTER"
+side="BOTH"
