@@ -12,10 +12,6 @@ import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
-/**
- * Keeps exactly one open slot in every Curios slot type of every player.
- * Works for modded slot types too, because it loops over whatever slot types exist.
- */
 @Mod(OpenSlotMod.MODID)
 public class OpenSlotMod {
 
@@ -33,7 +29,7 @@ public class OpenSlotMod {
     }
     Player player = event.player;
 
-    if (player.tickCount % 10 != 0) {
+    if (player.tickCount % 5 != 0) {
       return;
     }
     CuriosApi.getCuriosInventory(player).ifPresent(inventory -> {
@@ -47,7 +43,7 @@ public class OpenSlotMod {
     int slots = handler.getSlots();
 
     if (slots <= 0) {
-      return; // locked or hidden slot type, leave it alone
+      return;
     }
     IDynamicStackHandler stacks = handler.getStacks();
     int empty = 0;
@@ -57,17 +53,25 @@ public class OpenSlotMod {
         empty++;
       }
     }
-    boolean hasExtra = handler.getModifiers().containsKey(MODIFIER_ID);
+    AttributeModifier current = handler.getModifiers().get(MODIFIER_ID);
+    int extra = current == null ? 0 : (int) current.getAmount();
+    int newExtra = extra;
 
-    if (!hasExtra && empty == 0) {
-      // Every slot is full: add one more
-      handler.addPermanentModifier(new AttributeModifier(MODIFIER_ID, "curios_open_slot", 1.0D,
-          AttributeModifier.Operation.ADDITION));
-      handler.update();
-    } else if (hasExtra && empty >= 2 && stacks.getStackInSlot(slots - 1).isEmpty()) {
-      // Two or more open slots and the last one is empty: remove our extra slot (nothing is lost)
-      handler.removeModifier(MODIFIER_ID);
-      handler.update();
+    if (empty == 0) {
+      newExtra = extra + 1;
+    } else if (extra > 0 && empty >= 2 && stacks.getStackInSlot(slots - 1).isEmpty()) {
+      newExtra = extra - 1;
     }
+
+    if (newExtra == extra) {
+      return;
+    }
+    handler.removeModifier(MODIFIER_ID);
+
+    if (newExtra > 0) {
+      handler.addPermanentModifier(new AttributeModifier(MODIFIER_ID, "curios_open_slot",
+          newExtra, AttributeModifier.Operation.ADDITION));
+    }
+    handler.update();
   }
 }
